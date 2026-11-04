@@ -2,7 +2,7 @@
 name = "mobile-starter"
 version = "0.0.1"
 description = "Mobile app starter - one Jac source, iOS + Android + web"
-entry-point = "main.jac"
+entry-point = "main"
 kind = "web-app"
 client_kind = "mobui"
 
