@@ -119,6 +119,11 @@ def:pub buildStyles() -> any {
         "partnerPanel": {"marginHorizontal": 24, "marginBottom": 16, "padding": 15, "borderRadius": 14, "borderWidth": 1, "borderColor": "#e8e5dc", "backgroundColor": "#ffffff", "gap": 10},
         "partnerInput": {"height": 42, "paddingHorizontal": 11, "borderRadius": 9, "borderWidth": 1, "borderColor": "#e8e5dc", "backgroundColor": "#ffffff", "color": "#183b32", "fontSize": 13},
         "bagTag": {"paddingVertical": 18, "paddingHorizontal": 14, "borderRadius": 12, "borderWidth": 1, "borderColor": "#197963", "backgroundColor": "#edf6ef", "fontSize": 24, "fontWeight": "bold", "letterSpacing": 3, "textAlign": "center", "color": "#183b32"},
-        "promotionText": {"padding": 12, "borderRadius": 10, "backgroundColor": "#f8f4e9", "fontSize": 12, "lineHeight": 17, "fontWeight": "600", "color": "#8b6333"}
+        "promotionText": {"padding": 12, "borderRadius": 10, "backgroundColor": "#f8f4e9", "fontSize": 12, "lineHeight": 17, "fontWeight": "600", "color": "#8b6333"},
+        "bookingRow": {"flexDirection": "row", "alignItems": "center", "justifyContent": "space-between"},
+        "statusPending": {"paddingVertical": 4, "paddingHorizontal": 8, "borderRadius": 8, "backgroundColor": "#f1eee5"},
+        "statusActive": {"paddingVertical": 4, "paddingHorizontal": 8, "borderRadius": 8, "backgroundColor": "#e9f3ed"},
+        "statusReleased": {"paddingVertical": 4, "paddingHorizontal": 8, "borderRadius": 8, "backgroundColor": "#e9f0e9", "borderWidth": 1, "borderColor": "#197963"},
+        "statusText": {"fontSize": 10, "fontWeight": "bold", "color": "#197963"}
     });
 }

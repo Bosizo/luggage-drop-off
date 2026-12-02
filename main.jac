@@ -99,6 +99,10 @@ def:pub load_venues(destination: str = "London") -> list[Venue] {
 
 def:pub load_reservations() -> list[Reservation] { return [root -->][?:Reservation]; }
 
+def:pub load_host_bookings() -> list[Reservation] {
+    return [r for r in [root -->][?:Reservation] if r.bag_tag != ""];
+}
+
 def:pub create_reservation(venue_name: str, neighborhood: str, hours: int, bags: int) -> Reservation {
     safe_hours = hours if hours >= 1 and hours <= 12 else 3;
     safe_bags = bags if bags >= 1 else 1;
@@ -209,12 +213,14 @@ def:pub app -> JsxElement {
         hostName: str = "",
         hostEmail: str = "",
         hostMessage: str = "",
+        hostBookings: list[Reservation] = [],
         checkoutDetails: dict[str, str] = {"screen": "browse", "cityMenu": "false", "payment": ""};
     viewport = useWindowDimensions();
 
     async can with entry {
         venues = await load_venues("London");
         reservations = await load_reservations();
+        hostBookings = await load_host_bookings();
     }
 
     async def onboardPartner {
@@ -244,11 +250,13 @@ def:pub app -> JsxElement {
     async def markCheckedIn(tag: str) {
         ok = await checkin_bags(tag);
         hostMessage = "Tag checked in at your venue." if ok else "Tag not found or already handled.";
+        hostBookings = await load_host_bookings();
     }
 
     async def releaseBag(tag: str, ownerPin: str, hostPin: str) {
         ok = await release_bags(tag, ownerPin, hostPin);
         hostMessage = "Both codes matched. Bag released to its verified owner." if ok else "Release denied: tag, check-in, and both codes must match.";
+        hostBookings = await load_host_bookings();
     }
 
     def reserve(name: str, area: str, count: int, bagCount: int) {
@@ -297,6 +305,12 @@ def:pub app -> JsxElement {
                 <Text style={styles.sectionTitle}>Venue operations</Text>
                 <Text style={styles.mutedSmall}>Operating hours, active bag capacity and $2–$3 hourly tier. New partners are pending verification.</Text>
                 {[<View key={venue.name} style={styles.partnerVenue}><Text style={styles.venueName}>{venue.name}</Text><Text style={styles.mutedSmall}>{venue.city} · {venue.partner_status}</Text><Text style={styles.mutedSmall}>Open {venue.opening_hours}–{venue.closing_hours} · {str(venue.active_capacity)} bags active · ${str(venue.rate)}/bag/hour</Text><View style={styles.durationRow}><Pressable style={styles.stepperButton} onPress={lambda { saveVenueSettings(venue.name, 1, False); }}><Text style={styles.stepperText}>+</Text></Pressable><Text style={styles.mutedSmall}>Capacity</Text><Pressable style={styles.stepperButton} onPress={lambda { saveVenueSettings(venue.name, -1 if venue.active_capacity > 0 else 0, False); }}><Text style={styles.stepperText}>−</Text></Pressable><Pressable style={styles.modeButton} onPress={lambda { saveVenueSettings(venue.name, 0, True); }}><Text style={styles.modeText}>${str(venue.rate)}/hr</Text></Pressable></View></View> for venue in venues]}
+            </View>
+            <View style={styles.partnerPanel}>
+                <Text style={styles.sectionTitle}>Bookings</Text>
+                <Text style={styles.mutedSmall}>Every bag tag in the network with its live custody status.</Text>
+                {len(hostBookings) == 0 and <Text style={styles.mutedSmall}>No bag tags issued yet. Tags appear here as travelers check in.</Text>}
+                {[<View key={b.bag_tag} style={styles.partnerVenue}><View style={styles.bookingRow}><Text style={styles.venueName}>Tag {b.bag_tag}</Text><View style={styles.statusReleased if b.released else (styles.statusActive if b.checked_in else styles.statusPending)}><Text style={styles.statusText}>{"Released" if b.released else ("In storage" if b.checked_in else "Awaiting check-in")}</Text></View></View><Text style={styles.mutedSmall}>{b.venue_name} · {str(b.bags)} bags · {str(b.hours)} hours · ${str(b.total)}</Text></View> for b in hostBookings]}
             </View>
             <View style={styles.partnerPanel}>
                 <Text style={styles.sectionTitle}>Bag release verification</Text>
